@@ -67,6 +67,15 @@ details p { margin: 0 0 1.2rem; color: var(--texto-suave); }
 .contorno { background: transparent; color: var(--oro); }
 .contorno:hover { background: #e7b7651f; }
 .enlace { padding: .4rem; border: 0; background: none; color: var(--oro); font: inherit; text-decoration: underline; cursor: pointer; }
+.formulario { display: grid; gap: .4rem; max-width: 40rem; margin-bottom: 1.5rem; }
+.formulario label { font: 700 1rem/1.4 var(--libro); }
+.formulario input, .formulario textarea { width: 100%; margin-bottom: .6rem; padding: .7rem .8rem; border: 1px solid #8a6a50; border-radius: 6px; background: #120c10; color: var(--texto); font: inherit; }
+.formulario textarea { resize: vertical; }
+.formulario ::placeholder { color: var(--texto-suave); opacity: 1; }
+.formulario .nota { margin: 0 0 .8rem; }
+.formulario .boton { justify-self: start; }
+.formulario .boton:disabled { opacity: .6; cursor: default; }
+.aviso { min-height: 1.6em; margin: .5rem 0 0; color: var(--oro); }
 .comentario { max-width: 65ch; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
 .comentario p { margin: .3rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .comentario strong { font-family: var(--libro); color: var(--oro); }

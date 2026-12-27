@@ -66,24 +66,43 @@
     catch { prompt('Copia esta dirección:', 'Terracodex2004@gmail.com'); }
   });
 
-  // Comentarios: son las respuestas al tema 1 de Keniii-hub/TerraCodex. Se piden al acercarse a la sección.
+  // Comentarios: se guardan en una planilla de Keni (ComentariosWeb/Codigo.gs). La dirección está en el action del formulario.
   // Se escriben con textContent: lo que alguien ponga ahí nunca se ejecuta como código.
-  const lista = document.getElementById('lista-comentarios'), TEMA = 1;
+  const form = document.getElementById('form-comentario'), lista = document.getElementById('lista-comentarios'), aviso = document.getElementById('com-aviso');
+  const servidor = () => form.getAttribute('action');
   const crear = (tipo, texto, clase = '') => Object.assign(document.createElement(tipo), { textContent: texto, className: clase });
-  const comentarios = async () => {
-    try {
-      const r = await fetch('https://api.github.com/repos/Keniii-hub/TerraCodex/issues/comments?sort=created&direction=desc&per_page=100');
-      if (!r.ok) throw new Error(r.status);
-      const j = (await r.json()).filter(x => x.issue_url.endsWith(`/issues/${TEMA}`)).slice(0, 20);
-      if (!j.length) return lista.replaceChildren(crear('p', 'Todavía no hay comentarios. ¡El primero puede ser el tuyo!'));
-      lista.replaceChildren(...j.map(x => {
-        const caja = crear('article', '', 'comentario'), fecha = crear('time', new Date(x.created_at).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }));
-        fecha.dateTime = x.created_at;
-        caja.append(crear('strong', x.user?.login ?? 'Usuario eliminado'), fecha, crear('p', x.body.length > 1000 ? x.body.slice(0, 1000) + '…' : x.body));
-        return caja;
-      }));
-    } catch { lista.replaceChildren(crear('p', 'No se pudieron cargar ahora. Puedes leerlos en GitHub con el botón de abajo.', 'nota')); }
+  const ficha = x => {
+    const caja = crear('article', '', 'comentario'), fecha = crear('time', new Date(x.fecha).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }));
+    fecha.dateTime = x.fecha;
+    caja.append(crear('strong', x.nombre), fecha, crear('p', x.texto));
+    return caja;
   };
+  const pedir = async opciones => {
+    const r = await fetch(servidor(), opciones);
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  };
+  const comentarios = async () => {
+    lista.replaceChildren(crear('p', 'Cargando comentarios…', 'nota'));
+    try {
+      const j = await pedir();
+      lista.replaceChildren(...(j.comentarios.length ? j.comentarios.map(ficha) : [crear('p', 'Todavía no hay comentarios. ¡El primero puede ser el tuyo!', 'nota')]));
+    } catch { lista.replaceChildren(crear('p', 'No se pudieron cargar los comentarios. Prueba más tarde.', 'nota')); }
+  };
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const boton = form.querySelector('button');
+    boton.disabled = true; aviso.textContent = 'Publicando…';
+    try {
+      const j = await pedir({ method: 'POST', body: JSON.stringify(Object.fromEntries(new FormData(form))) });
+      if (j.ok) {
+        aviso.textContent = '¡Gracias! Tu comentario ya está publicado.';
+        if (j.comentario) { lista.querySelector(':scope > .nota')?.remove(); lista.prepend(ficha(j.comentario)); }
+        form.elements.texto.value = '';
+      } else aviso.textContent = j.error;
+    } catch { aviso.textContent = 'No se pudo publicar. Tu texto sigue aquí: prueba de nuevo en un momento.'; }
+    boton.disabled = false;
+  });
   const vigia = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { vigia.disconnect(); comentarios(); } }, { rootMargin: '400px' });
   vigia.observe(lista);
 

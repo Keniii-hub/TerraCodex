@@ -103,11 +103,17 @@
   <section class="tramo" id="comentarios">
     <h2>Comentarios</h2>
     <p>¿Qué te parece TerraCodex? ¿Qué le agregarías?</p>
-    <div id="lista-comentarios" class="comentarios" aria-live="polite"><p class="nota">Los comentarios se leen y se escriben en GitHub.</p></div>
-    <div class="acciones izquierda">
-      <a class="boton contorno" id="comentar" target="_blank" rel="noopener" href="https://github.com/Keniii-hub/TerraCodex/issues/1#new_comment_field">Dejar un comentario</a>
-    </div>
-    <p class="nota">Se publica con una cuenta gratuita de GitHub y queda a la vista de todos. ¿No tienes cuenta? <a href="mailto:Terracodex2004@gmail.com?subject=Comentario%20sobre%20TerraCodex">Envíalo por correo</a>.</p>
+    <form id="form-comentario" class="formulario" action="https://script.google.com/macros/s/AKfycbxv34aBVFOcJRrN4fZ1aBhkafjLIY8zXpvQEriIe8Gb7N_SAyxyjwtmXbE_oIJmCqCe/exec" method="post">
+      <label for="com-nombre">Tu nombre o apodo</label>
+      <input id="com-nombre" name="nombre" maxlength="40" autocomplete="nickname" placeholder="Anónimo">
+      <label for="com-texto">Comentario</label>
+      <textarea id="com-texto" name="texto" maxlength="600" rows="4" required></textarea>
+      <div class="oculto" aria-hidden="true"><input name="web" tabindex="-1" autocomplete="off"></div>
+      <p class="nota">Queda a la vista de todos: no pongas datos personales. No se aceptan enlaces.</p>
+      <button class="boton" type="submit">Publicar comentario</button>
+      <p id="com-aviso" class="aviso" role="status"></p>
+    </form>
+    <div id="lista-comentarios" class="comentarios"></div>
   </section>
 </main>
 
