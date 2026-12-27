@@ -16,6 +16,39 @@
   });
   if (!quieto) v.play().catch(() => {});
 
+  // Música: se descarga recién al pedirla. El archivo repite medio segundo en cada borde para que el bucle no tenga corte.
+  const BORDE = .5, DURA = 64, VOLUMEN = .35;
+  const m = document.getElementById('musica');
+  let ctx, volumen, pedida = false, cargada = null;
+  const conVideo = () => !v.paused && !v.muted;
+  const ajustar = () => {
+    if (!ctx) return;
+    const suena = pedida && !conVideo() && !document.hidden;
+    if (suena) ctx.resume();
+    volumen.gain.setTargetAtTime(suena ? VOLUMEN : 0, ctx.currentTime, .15);
+    if (!suena) setTimeout(() => { if (!pedida || conVideo() || document.hidden) ctx.suspend(); }, 700);
+  };
+  const mostrar = texto => { m.textContent = texto; m.setAttribute('aria-pressed', pedida); };
+  const cargar = async () => {
+    const r = await fetch('musica.mp3');
+    if (!r.ok) throw new Error(r.status);
+    const f = ctx.createBufferSource();
+    f.buffer = await ctx.decodeAudioData(await r.arrayBuffer());
+    f.loop = true; f.loopStart = BORDE; f.loopEnd = BORDE + DURA;
+    f.connect(volumen); f.start(0, BORDE);
+  };
+  m.hidden = !window.AudioContext;
+  m.addEventListener('click', async () => {
+    pedida = !pedida;
+    if (!ctx) { ctx = new AudioContext(); volumen = ctx.createGain(); volumen.gain.value = 0; volumen.connect(ctx.destination); }
+    mostrar(pedida ? 'Quitar música' : 'Poner música');
+    ajustar();
+    try { await (cargada ??= cargar()); }
+    catch { cargada = null; pedida = false; mostrar('No se pudo cargar. Reintentar'); ajustar(); }
+  });
+  for (const e of ['play', 'pause', 'volumechange']) v.addEventListener(e, ajustar); // el video con sonido tiene prioridad
+  document.addEventListener('visibilitychange', ajustar);
+
   // El botón ya baja el instalador escrito en index.html. Si GitHub responde, se cambia por el de la última versión.
   const repo = 'Keniii-hub/WikiTerraria-Releases';
   fetch(`https://api.github.com/repos/${repo}/releases/latest`)

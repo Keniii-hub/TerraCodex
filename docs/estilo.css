@@ -21,6 +21,10 @@ h2 { font: 700 clamp(1.6rem, 4vw, 2.2rem)/1.2 var(--libro); color: var(--oro); m
 .sonido { position: absolute; z-index: 1; right: 1rem; bottom: 1rem; padding: .55rem .9rem; border: 1px solid #e7b76588; border-radius: 6px; background: #120c10d9; color: var(--texto); font: inherit; font-size: .9rem; cursor: pointer; }
 .sonido:hover { border-color: var(--oro); }
 
+.musica { position: fixed; z-index: 2; right: 1rem; bottom: 1rem; padding: .6rem 1rem; border: 1px solid #e7b76588; border-radius: 999px; background: #120c10f0; color: var(--texto); font: inherit; font-size: .9rem; cursor: pointer; }
+.musica::before { content: "♪"; margin-right: .5rem; color: var(--oro); }
+.musica:hover, .musica[aria-pressed=true] { border-color: var(--oro); }
+
 .descarga { max-width: 44rem; margin: 0 auto; padding: 1.25rem 1.25rem 4.5rem; text-align: center; }
 .lema { font: 1.3rem/1.5 var(--libro); margin: 0 0 1.75rem; text-wrap: balance; }
 .acciones { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; }
@@ -59,7 +63,7 @@ summary { padding: 1rem 0; font: 700 1.1rem/1.4 var(--libro); cursor: pointer; }
 summary:hover { color: var(--oro); }
 details p { margin: 0 0 1.2rem; color: var(--texto-suave); }
 
-footer { border-top: 1px solid var(--linea); padding: 2rem 1.25rem 3rem; text-align: center; color: var(--texto-suave); font-size: .95rem; }
+footer { border-top: 1px solid var(--linea); padding: 2rem 1.25rem 5rem; text-align: center; color: var(--texto-suave); font-size: .95rem; }
 footer p { max-width: 60ch; margin: 0 auto .8rem; }
 footer a { display: inline-block; padding: .5rem .75rem; }
 
@@ -77,6 +81,10 @@ footer a { display: inline-block; padding: .5rem .75rem; }
   #bajar { background: transparent; color: var(--oro); }
   .boton { width: 100%; }
   .aviso-celular { display: block; }
+  .musica { right: .6rem; width: 46px; height: 46px; padding: 0; font-size: 0; } /* solo la nota, para no tapar los botones */
+  .musica::before { margin: 0; font-size: 1.3rem; }
+  .musica[aria-pressed=true] { background: var(--oro); }
+  .musica[aria-pressed=true]::before { color: var(--tierra); }
   .tapa { padding: 8px; }
   .libro { padding-inline: .75rem; }
   .pagina { padding-inline: 1rem; }
