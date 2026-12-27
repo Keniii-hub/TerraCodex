@@ -16,9 +16,9 @@
   });
   if (!quieto) v.play().catch(() => {});
 
-  // Enlace directo al instalador de la última versión. Si falla, el botón sigue llevando a la página de descargas.
+  // El botón ya baja el instalador escrito en index.html. Si GitHub responde, se cambia por el de la última versión.
   const repo = 'Keniii-hub/WikiTerraria-Releases';
-  if (!matchMedia('(max-width: 700px)').matches) fetch(`https://api.github.com/repos/${repo}/releases/latest`)
+  fetch(`https://api.github.com/repos/${repo}/releases/latest`)
     .then(r => r.ok ? r.json() : Promise.reject())
     .then(j => {
       const a = j.assets.find(x => x.name.endsWith('.exe') && x.browser_download_url.startsWith(`https://github.com/${repo}/releases/download/`));
