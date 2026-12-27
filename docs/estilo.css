@@ -28,7 +28,7 @@ h2 { font: 700 clamp(1.6rem, 4vw, 2.2rem)/1.2 var(--libro); color: var(--oro); m
 .descarga { max-width: 44rem; margin: 0 auto; padding: 1.25rem 1.25rem 4.5rem; text-align: center; }
 .lema { font: 1.3rem/1.5 var(--libro); margin: 0 0 1.75rem; text-wrap: balance; }
 .acciones { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; }
-.boton { display: inline-block; padding: .9rem 1.6rem; border: 2px solid var(--oro); border-radius: 8px; background: var(--gema); color: #fff; font: 700 1.1rem/1.2 var(--libro); text-decoration: none; cursor: pointer; }
+.boton { display: inline-block; padding: .9rem 1.6rem; border: 2px solid var(--oro); border-radius: 8px; background: var(--gema); color: #fff; font: 700 1.1rem/1.2 var(--libro); text-align: center; text-decoration: none; cursor: pointer; }
 .boton:hover { background: var(--gema-clara); }
 .boton:active { transform: translateY(1px); }
 .secundario { display: none; background: transparent; color: var(--oro); }
@@ -63,6 +63,15 @@ summary { padding: 1rem 0; font: 700 1.1rem/1.4 var(--libro); cursor: pointer; }
 summary:hover { color: var(--oro); }
 details p { margin: 0 0 1.2rem; color: var(--texto-suave); }
 
+.izquierda { justify-content: flex-start; margin-top: 1.5rem; }
+.contorno { background: transparent; color: var(--oro); }
+.contorno:hover { background: #e7b7651f; }
+.enlace { padding: .4rem; border: 0; background: none; color: var(--oro); font: inherit; text-decoration: underline; cursor: pointer; }
+.comentario { max-width: 65ch; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
+.comentario p { margin: .3rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.comentario strong { font-family: var(--libro); color: var(--oro); }
+.comentario time { margin-left: .6rem; color: var(--texto-suave); font-size: .9rem; }
+
 footer { border-top: 1px solid var(--linea); padding: 2rem 1.25rem 5rem; text-align: center; color: var(--texto-suave); font-size: .95rem; }
 footer p { max-width: 60ch; margin: 0 auto .8rem; }
 footer a { display: inline-block; padding: .5rem .75rem; }
@@ -80,6 +89,7 @@ footer a { display: inline-block; padding: .5rem .75rem; }
   .secundario:hover { background: var(--gema-clara); }
   #bajar { background: transparent; color: var(--oro); }
   .boton { width: 100%; }
+  .solo-pc { display: none; }
   .aviso-celular { display: block; }
   .musica { right: .6rem; width: 46px; height: 46px; padding: 0; font-size: 0; } /* solo la nota, para no tapar los botones */
   .musica::before { margin: 0; font-size: 1.3rem; }

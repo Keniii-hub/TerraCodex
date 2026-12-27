@@ -60,6 +60,33 @@
       document.getElementById('nota').textContent = `Descarga de ${Math.round(a.size / 1e6)} MB. Windows 10 u 11 de 64 bits, con Terraria instalado.`;
     }).catch(() => {});
 
+  const correo = document.getElementById('copiar-correo');
+  correo.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('Terracodex2004@gmail.com'); correo.textContent = 'Dirección copiada'; }
+    catch { prompt('Copia esta dirección:', 'Terracodex2004@gmail.com'); }
+  });
+
+  // Comentarios: son las respuestas al tema 1 de Keniii-hub/TerraCodex. Se piden al acercarse a la sección.
+  // Se escriben con textContent: lo que alguien ponga ahí nunca se ejecuta como código.
+  const lista = document.getElementById('lista-comentarios'), TEMA = 1;
+  const crear = (tipo, texto, clase = '') => Object.assign(document.createElement(tipo), { textContent: texto, className: clase });
+  const comentarios = async () => {
+    try {
+      const r = await fetch('https://api.github.com/repos/Keniii-hub/TerraCodex/issues/comments?sort=created&direction=desc&per_page=100');
+      if (!r.ok) throw new Error(r.status);
+      const j = (await r.json()).filter(x => x.issue_url.endsWith(`/issues/${TEMA}`)).slice(0, 20);
+      if (!j.length) return lista.replaceChildren(crear('p', 'Todavía no hay comentarios. ¡El primero puede ser el tuyo!'));
+      lista.replaceChildren(...j.map(x => {
+        const caja = crear('article', '', 'comentario'), fecha = crear('time', new Date(x.created_at).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }));
+        fecha.dateTime = x.created_at;
+        caja.append(crear('strong', x.user?.login ?? 'Usuario eliminado'), fecha, crear('p', x.body.length > 1000 ? x.body.slice(0, 1000) + '…' : x.body));
+        return caja;
+      }));
+    } catch { lista.replaceChildren(crear('p', 'No se pudieron cargar ahora. Puedes leerlos en GitHub con el botón de abajo.', 'nota')); }
+  };
+  const vigia = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { vigia.disconnect(); comentarios(); } }, { rootMargin: '400px' });
+  vigia.observe(lista);
+
   const c = document.getElementById('compartir'), url = document.querySelector('link[rel=canonical]').href;
   c.addEventListener('click', async () => {
     try {
