@@ -77,17 +77,6 @@
   for (const e of ['play', 'pause', 'volumechange']) v.addEventListener(e, ajustar); // el video con sonido tiene prioridad
   document.addEventListener('visibilitychange', ajustar);
 
-  // El botón ya baja el instalador escrito en index.html. Si GitHub responde, se cambia por el de la última versión.
-  const repo = 'Keniii-hub/WikiTerraria-Releases';
-  fetch(`https://api.github.com/repos/${repo}/releases/latest`)
-    .then(r => r.ok ? r.json() : Promise.reject())
-    .then(j => {
-      const a = j.assets.find(x => x.name.endsWith('.exe') && x.browser_download_url.startsWith(`https://github.com/${repo}/releases/download/`));
-      if (!a) return;
-      document.getElementById('bajar').href = a.browser_download_url;
-      document.getElementById('nota').textContent = `Descarga de ${Math.round(a.size / 1e6)} MB. Windows 10 u 11 de 64 bits, con Terraria instalado.`;
-    }).catch(() => {});
-
   const correo = document.getElementById('copiar-correo');
   correo.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText('Terracodex2004@gmail.com'); correo.textContent = 'Dirección copiada'; }
