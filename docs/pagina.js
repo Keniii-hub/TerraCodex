@@ -71,10 +71,65 @@
   const form = document.getElementById('form-comentario'), lista = document.getElementById('lista-comentarios'), aviso = document.getElementById('com-aviso');
   const servidor = () => form.getAttribute('action');
   const crear = (tipo, texto, clase = '') => Object.assign(document.createElement(tipo), { textContent: texto, className: clase });
+  // Modo administrador: se abre con #admin al final de la dirección. La clave no está en la página: la comprueba el servidor en cada borrado.
+  const GUARDADA = 'terracodex-admin', entrada = document.getElementById('form-admin'), barra = document.getElementById('barra-admin'), avisoAdmin = document.getElementById('admin-aviso');
+  let clave = null;
+  try { clave = localStorage.getItem(GUARDADA); } catch { }
+  const avisar = texto => { avisoAdmin.textContent = texto; avisoAdmin.hidden = !texto; };
+  const pintar = () => { barra.hidden = !clave; entrada.hidden = !!clave || location.hash !== '#admin'; };
+  const recordar = valor => {
+    clave = valor;
+    try { valor ? localStorage.setItem(GUARDADA, valor) : localStorage.removeItem(GUARDADA); } catch { }
+    pintar();
+  };
+  const administrar = datos => pedir({ method: 'POST', body: JSON.stringify(datos) });
+  const botonEliminar = (x, caja) => {
+    const b = crear('button', 'Eliminar', 'enlace eliminar');
+    let espera = 0;
+    b.type = 'button';
+    b.addEventListener('click', async () => {
+      if (!espera) { // el primer toque pregunta; el segundo elimina
+        b.textContent = '¿Seguro? Toca otra vez para eliminar';
+        espera = setTimeout(() => { espera = 0; b.textContent = 'Eliminar'; }, 5000);
+        return;
+      }
+      clearTimeout(espera); espera = 0;
+      b.disabled = true; b.textContent = 'Eliminando…'; avisar('');
+      try {
+        const j = await administrar({ accion: 'eliminar', clave, fecha: x.fecha, nombre: x.nombre, texto: x.texto });
+        if (j.ok) {
+          caja.remove(); avisar('Comentario eliminado.');
+          if (!lista.children.length) comentarios();
+          return;
+        }
+        avisar(j.error);
+        if (j.clave === false) { recordar(null); entrada.hidden = false; return comentarios(); }
+      } catch { avisar('No se pudo eliminar. Prueba de nuevo en un momento.'); }
+      b.disabled = false; b.textContent = 'Eliminar';
+    });
+    return b;
+  };
+  entrada.addEventListener('submit', async e => {
+    e.preventDefault();
+    const campo = document.getElementById('admin-clave'), boton = entrada.querySelector('button'), valor = campo.value.trim();
+    boton.disabled = true; avisar('Comprobando…');
+    try {
+      const j = await administrar({ accion: 'entrar', clave: valor });
+      avisar(j.ok ? '' : j.error);
+      if (j.ok) { campo.value = ''; recordar(valor); comentarios(); }
+    } catch { avisar('No se pudo comprobar la clave. Prueba de nuevo en un momento.'); }
+    boton.disabled = false;
+  });
+  document.getElementById('admin-salir').addEventListener('click', () => { recordar(null); avisar(''); comentarios(); });
+  const abrirAdmin = () => { pintar(); if (location.hash === '#admin') document.getElementById('comentarios').scrollIntoView(); };
+  addEventListener('hashchange', abrirAdmin);
+  abrirAdmin();
+
   const ficha = x => {
     const caja = crear('article', '', 'comentario'), fecha = crear('time', new Date(x.fecha).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }));
     fecha.dateTime = x.fecha;
     caja.append(crear('strong', x.nombre), fecha, crear('p', x.texto));
+    if (clave) caja.append(botonEliminar(x, caja));
     return caja;
   };
   const pedir = async opciones => {

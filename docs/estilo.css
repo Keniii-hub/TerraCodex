@@ -75,6 +75,9 @@ details p { margin: 0 0 1.2rem; color: var(--texto-suave); }
 .formulario .nota { margin: 0 0 .8rem; }
 .formulario .boton { justify-self: start; }
 .formulario .boton:disabled { opacity: .6; cursor: default; }
+.formulario[hidden] { display: none; }
+.eliminar { margin: .3rem 0 0 -.4rem; color: #ff9d8a; }
+.eliminar:disabled { opacity: .6; cursor: default; }
 .aviso { min-height: 1.6em; margin: .5rem 0 0; color: var(--oro); }
 .comentario { max-width: 65ch; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
 .comentario p { margin: .3rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
