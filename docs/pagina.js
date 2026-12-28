@@ -16,7 +16,8 @@
   });
   if (!quieto) v.play().catch(() => {});
 
-  // Música: se descarga recién al pedirla. El archivo repite medio segundo en cada borde para que el bucle no tenga corte.
+  // Música: arranca sola si el navegador lo permite; si no, con el primer toque, clic o tecla. Quien la quita no la vuelve a oír hasta que la ponga.
+  // El archivo repite medio segundo en cada borde para que el bucle no tenga corte.
   const BORDE = .5, DURA = 64, VOLUMEN = .35;
   const m = document.getElementById('musica');
   let ctx, volumen, pedida = false, cargada = null;
@@ -29,23 +30,50 @@
     if (!suena) setTimeout(() => { if (!pedida || conVideo() || document.hidden) ctx.suspend(); }, 700);
   };
   const mostrar = texto => { m.textContent = texto; m.setAttribute('aria-pressed', pedida); };
-  const cargar = async () => {
+  let archivo = null;
+  const bajarMusica = async () => {
     const r = await fetch('musica.mp3');
     if (!r.ok) throw new Error(r.status);
+    return r.arrayBuffer();
+  };
+  const cargar = async () => {
+    const datos = await (archivo ??= bajarMusica());
+    archivo = null; // al decodificar se vacía: si falla, el próximo intento lo baja de nuevo
     const f = ctx.createBufferSource();
-    f.buffer = await ctx.decodeAudioData(await r.arrayBuffer());
+    f.buffer = await ctx.decodeAudioData(datos);
     f.loop = true; f.loopStart = BORDE; f.loopEnd = BORDE + DURA;
     f.connect(volumen); f.start(0, BORDE);
   };
   m.hidden = !window.AudioContext;
-  m.addEventListener('click', async () => {
-    pedida = !pedida;
-    if (!ctx) { ctx = new AudioContext(); volumen = ctx.createGain(); volumen.gain.value = 0; volumen.connect(ctx.destination); }
+  const preparar = () => { if (!ctx) { ctx = new AudioContext(); volumen = ctx.createGain(); volumen.gain.value = 0; volumen.connect(ctx.destination); } };
+  const cambiar = async poner => {
+    pedida = poner;
+    preparar();
     mostrar(pedida ? 'Quitar música' : 'Poner música');
     ajustar();
     try { await (cargada ??= cargar()); }
-    catch { cargada = null; pedida = false; mostrar('No se pudo cargar. Reintentar'); ajustar(); }
+    catch { archivo = cargada = null; pedida = false; mostrar('No se pudo cargar. Reintentar'); ajustar(); }
+  };
+  const SIN_MUSICA = 'terracodex-sin-musica', GESTOS = ['pointerup', 'keydown'];
+  let sinMusica = false;
+  try { sinMusica = !!localStorage.getItem(SIN_MUSICA); } catch { }
+  const dejarDeEsperar = () => { for (const g of GESTOS) removeEventListener(g, primerGesto, true); if (ctx) ctx.onstatechange = null; };
+  const primerGesto = e => {
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // por ejemplo Escape: el navegador no lo cuenta
+    dejarDeEsperar();
+    if (!m.contains(e.target)) cambiar(true); // si tocó el botón de la música, decide el botón
+  };
+  m.addEventListener('click', () => {
+    dejarDeEsperar();
+    cambiar(!pedida);
+    try { pedida ? localStorage.removeItem(SIN_MUSICA) : localStorage.setItem(SIN_MUSICA, '1'); } catch { }
   });
+  if (!m.hidden && !sinMusica) {
+    preparar();
+    archivo = bajarMusica(); archivo.catch(() => { archivo = null; }); // lista de antemano, para que suene enseguida
+    ctx.onstatechange = () => { if (ctx.state === 'running') { dejarDeEsperar(); cambiar(true); } };
+    for (const g of GESTOS) addEventListener(g, primerGesto, true);
+  }
   for (const e of ['play', 'pause', 'volumechange']) v.addEventListener(e, ajustar); // el video con sonido tiene prioridad
   document.addEventListener('visibilitychange', ajustar);
 
