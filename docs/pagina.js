@@ -100,6 +100,35 @@
     pintar();
   };
   const administrar = datos => pedir({ method: 'POST', body: JSON.stringify(datos) });
+  // Corazón y respuesta del creador: el servidor devuelve el comentario ya cambiado y se vuelve a dibujar solo ese.
+  const cambiarComentario = async (x, caja, boton, datos, listo) => {
+    const antes = boton.textContent;
+    boton.disabled = true; boton.textContent = 'Guardando…'; avisar('');
+    try {
+      const j = await administrar({ ...datos, clave, fecha: x.fecha, nombre: x.nombre, texto: x.texto });
+      if (j.ok) { const nueva = ficha(j.comentario); caja.replaceWith(nueva); nueva.querySelector('.' + listo)?.focus(); return; }
+      avisar(j.error);
+      if (j.clave === false) { recordar(null); entrada.hidden = false; return comentarios(); }
+    } catch { avisar('No se pudo guardar. Prueba de nuevo en un momento.'); }
+    boton.disabled = false; boton.textContent = antes;
+  };
+  const boton = (texto, clase, alTocar) => { const b = crear('button', texto, clase); b.type = 'button'; b.addEventListener('click', () => alTocar(b)); return b; };
+  const abrirRespuesta = (x, caja, abridor) => {
+    const f = crear('form', '', 'formulario responder'), campo = crear('textarea', ''), botones = crear('div', '', 'acciones izquierda');
+    campo.value = x.respuesta || ''; campo.maxLength = 600; campo.rows = 3; campo.required = true; campo.setAttribute('aria-label', 'Tu respuesta a ' + x.nombre);
+    const enviar = crear('button', 'Publicar respuesta', 'boton');
+    botones.append(enviar, boton('Cancelar', 'enlace', () => { f.remove(); abridor.hidden = false; abridor.focus(); }));
+    if (x.respuesta) botones.append(boton('Quitar respuesta', 'enlace eliminar', b => cambiarComentario(x, caja, b, { accion: 'responder', respuesta: '' }, 'abre-respuesta')));
+    f.append(campo, botones);
+    f.addEventListener('submit', e => { e.preventDefault(); if (campo.value.trim()) cambiarComentario(x, caja, enviar, { accion: 'responder', respuesta: campo.value }, 'abre-respuesta'); });
+    abridor.hidden = true; caja.append(f); campo.focus();
+  };
+  const herramientas = (x, caja) => {
+    const d = crear('div', '', 'herramientas');
+    const corazon = boton(x.corazon ? 'Quitar corazón' : 'Dar corazón', 'enlace da-corazon', b => cambiarComentario(x, caja, b, { accion: 'corazon', valor: !x.corazon }, 'da-corazon'));
+    d.append(corazon, boton(x.respuesta ? 'Editar respuesta' : 'Responder', 'enlace abre-respuesta', b => abrirRespuesta(x, caja, b)), botonEliminar(x, caja));
+    return d;
+  };
   const botonEliminar = (x, caja) => {
     const b = crear('button', 'Eliminar', 'enlace eliminar');
     let espera = 0;
@@ -143,10 +172,18 @@
   abrirAdmin();
 
   const ficha = x => {
-    const caja = crear('article', '', 'comentario'), fecha = crear('time', new Date(x.fecha).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' }));
-    fecha.dateTime = x.fecha;
-    caja.append(crear('strong', x.nombre), fecha, crear('p', x.texto));
-    if (clave) caja.append(botonEliminar(x, caja));
+    const dia = f => Object.assign(crear('time', new Date(f).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' })), { dateTime: f });
+    const caja = crear('article', '', 'comentario');
+    caja.append(crear('strong', x.nombre), dia(x.fecha), crear('p', x.texto));
+    if (x.corazon) caja.append(crear('p', 'Al creador le gustó', 'corazon'));
+    if (x.respuesta) {
+      const r = crear('div', '', 'respuesta');
+      r.append(crear('strong', 'TerraCodex'), crear('span', 'Creador', 'creador'));
+      if (x.respondido) r.append(dia(x.respondido));
+      r.append(crear('p', x.respuesta));
+      caja.append(r);
+    }
+    if (clave) caja.append(herramientas(x, caja));
     return caja;
   };
   const pedir = async opciones => {

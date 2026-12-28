@@ -110,13 +110,22 @@ details p { margin: 0 0 1.2rem; color: var(--texto-suave); }
 .formulario .boton { justify-self: start; }
 .formulario .boton:disabled { opacity: .6; cursor: default; }
 .formulario[hidden] { display: none; }
-.eliminar { margin: .3rem 0 0 -.4rem; color: #ff9d8a; }
+.eliminar { color: #ff9d8a; }
+.herramientas { display: flex; flex-wrap: wrap; gap: .2rem .8rem; margin: .3rem 0 0 -.4rem; }
+.comentario .corazon { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; color: var(--texto-suave); font-size: .9rem; }
+.corazon::before { content: "\2665" / ""; color: #ff5d6c; font-size: 1.25rem; line-height: 1; }
+.respuesta { margin: .9rem 0 .4rem 1rem; padding: .8rem 1.1rem; border-radius: 6px; background: var(--papel) url(img/pergamino.jpg) center/cover; color: var(--tinta); }
+.comentario .respuesta strong { color: #7a2a2a; }
+.comentario .respuesta time { color: #5b4229; }
+.creador { margin-left: .5rem; padding: .1rem .5rem; border-radius: 999px; background: var(--gema); color: #fff; font-size: .8rem; font-weight: 600; }
+.responder { margin: .8rem 0 0; }
+.responder .izquierda { margin-top: 0; align-items: center; }
 .eliminar:disabled { opacity: .6; cursor: default; }
 .aviso { min-height: 1.6em; margin: .5rem 0 0; color: var(--oro); }
 .comentario { max-width: 65ch; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
 .comentario p { margin: .3rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .comentario strong { font-family: var(--libro); color: var(--oro); }
-.comentario time { margin-left: .6rem; color: var(--texto-suave); font-size: .9rem; }
+.comentario time { display: inline-block; margin-left: .6rem; color: var(--texto-suave); font-size: .9rem; }
 
 footer { border-top: 1px solid var(--linea); padding: 2rem 1.25rem 5rem; text-align: center; color: var(--texto-suave); font-size: .95rem; }
 footer p { max-width: 60ch; margin: 0 auto .8rem; }
