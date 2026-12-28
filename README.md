@@ -4,6 +4,10 @@ Enciclopedia de Terraria para Windows con forma de libro antiguo. Está en espa�
 
 ### [⬇ Descargar TerraCodex](https://github.com/Keniii-hub/WikiTerraria-Releases/releases/latest)
 
+**[Página de TerraCodex](https://keniii-hub.github.io/TerraCodex/)** · [Comentarios](https://keniii-hub.github.io/TerraCodex/#comentarios) · [Avisar de un error](https://keniii-hub.github.io/TerraCodex/#errores)
+
+¿Te gusta? Dale una estrella ⭐ con el botón **Star**, arriba en esta página. Ayuda a que otras personas lo encuentren.
+
 ## Qué incluye
 
 - Fichas de objetos, enemigos, jefes, NPC, biomas y efectos, con buscador
