@@ -25,6 +25,14 @@ h2 { font: 700 clamp(1.6rem, 4vw, 2.2rem)/1.2 var(--libro); color: var(--oro); m
 .musica::before { content: "♪"; margin-right: .5rem; color: var(--oro); }
 .musica:hover, .musica[aria-pressed=true] { border-color: var(--oro); }
 
+/* Estrella flotante: lleva a GitHub. A la izquierda, para no chocar con la música. */
+.flotante { position: fixed; z-index: 2; left: 1rem; bottom: 1rem; display: flex; align-items: center; gap: .5rem; color: var(--texto); font-size: .9rem; text-decoration: none; }
+.flotante svg { width: 50px; height: 50px; fill: var(--oro); stroke: #6b4312; stroke-width: 1.2; stroke-linejoin: round; filter: drop-shadow(0 0 8px #e7b76580); animation: flotar 3.2s ease-in-out infinite; }
+.flotante span { padding: .35rem .8rem; border: 1px solid #e7b76588; border-radius: 999px; background: #120c10f0; }
+.flotante:hover svg { fill: #ffd88a; }
+.flotante:hover span { border-color: var(--oro); }
+@keyframes flotar { 50% { transform: translateY(-7px) rotate(6deg); } }
+
 .descarga { max-width: 44rem; margin: 0 auto; padding: 1.25rem 1.25rem 4.5rem; text-align: center; }
 .lema { font: 1.3rem/1.5 var(--libro); margin: 0 0 1.75rem; text-wrap: balance; }
 .acciones { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; }
@@ -67,6 +75,7 @@ details p { margin: 0 0 1.2rem; color: var(--texto-suave); }
 .contorno { background: transparent; color: var(--oro); }
 .contorno:hover { background: #e7b7651f; }
 .enlace { padding: .4rem; border: 0; background: none; color: var(--oro); font: inherit; text-decoration: underline; cursor: pointer; }
+.estrella::before { content: "★" / ""; margin-right: .45rem; }
 .formulario { display: grid; gap: .4rem; max-width: 40rem; margin-bottom: 1.5rem; }
 .formulario label { font: 700 1rem/1.4 var(--libro); }
 .formulario input, .formulario textarea { width: 100%; margin-bottom: .6rem; padding: .7rem .8rem; border: 1px solid #8a6a50; border-radius: 6px; background: #120c10; color: var(--texto); font: inherit; }
@@ -107,6 +116,9 @@ footer a { display: inline-block; padding: .5rem .75rem; }
   .musica::before { margin: 0; font-size: 1.3rem; }
   .musica[aria-pressed=true] { background: var(--oro); }
   .musica[aria-pressed=true]::before { color: var(--tierra); }
+  .flotante { left: .6rem; }
+  .flotante svg { width: 46px; height: 46px; }
+  .flotante span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); } /* solo la estrella; el nombre queda para lectores de pantalla */
   .tapa { padding: 8px; }
   .libro { padding-inline: .75rem; }
   .pagina { padding-inline: 1rem; }
@@ -114,4 +126,4 @@ footer a { display: inline-block; padding: .5rem .75rem; }
   .pagina li { gap: .5rem; font-size: .95rem; }
   .pagina li::before { width: 1.75rem; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
